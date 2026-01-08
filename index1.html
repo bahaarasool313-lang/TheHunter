@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 سيرفر 24/7 مع تنفيذ أوامر</title>
+    <style>
+        * {
+            font-family: 'Tajawal', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #3b82f6;
+        }
+        .online-status {
+            color: #00ff88;
+            font-size: 24px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .command-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        button {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.3s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #3b82f6;
+            background: rgba(15, 23, 42, 0.8);
+            color: white;
+        }
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 سيرفر 24/7 مع تنفيذ أوامر</h1>
+            <div class="online-status" id="status">🟢 يعمل بنجاح 24/7</div>
+            <p id="uptime">وقت التشغيل: --</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2>📊 معلومات السيرفر</h2>
+                <div id="serverInfo">
+                    <p>جاري تحميل معلومات السيرفر...</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>⚙️ الأدوات السريعة</h2>
+                <button onclick="executeCommand('ping')">🔔 Ping السيرفر</button>
+                <button onclick="executeCommand('status')">📈 حالة النظام</button>
+                <button onclick="executeCommand('time')">🕒 الوقت الحالي</button>
+                <button onclick="executeCommand('clearLogs')">🧹 مسح السجلات</button>
+            </div>
+        </div>
+
+        <div class="command-panel">
+            <h2>💻 لوحة الأوامر</h2>
+            <div>
+                <input type="text" id="customCommand" placeholder="أدخل الأمر...">
+                <button onclick="executeCustomCommand()">▶️ تنفيذ</button>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3>أوامر جاهزة:</h3>
+                <select id="presetCommands" onchange="runPresetCommand(this.value)">
+                    <option value="">اختر أمر...</option>
+                    <option value="systemInfo">معلومات النظام</option>
+                    <option value="diskSpace">مساحة التخزين</option>
+                    <option value="memoryUsage">استخدام الذاكرة</option>
+                    <option value="listFiles">عرض الملفات</option>
+                    <option value="restart">إعادة تشغيل افتراضي</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="log">
+            <h3>📝 سجل الأوامر:</h3>
+            <div id="commandLog"></div>
+        </div>
+    </div>
+
+    <script>
+        // وقت بدء التشغيل
+        const startTime = new Date();
+        
+        // تحديث وقت التشغيل
+        function updateUptime() {
+            const now = new Date();
+            const diff = Math.floor((now - startTime) / 1000);
+            const hours = Math.floor(diff / 3600);
+            const minutes = Math.floor((diff % 3600) / 60);
+            const seconds = diff % 60;
+            
+            document.getElementById('uptime').textContent = 
+                `وقت التشغيل: ${hours}س ${minutes}د ${seconds}ث`;
+        }
+        
+        // تنفيذ الأوامر
+        async function executeCommand(command) {
+            const log = document.getElementById('commandLog');
+            const time = new Date().toLocaleTimeString('ar-SA');
+            
+            log.innerHTML += `<div style="color: #3b82f6">[${time}] ▶️ تنفيذ: ${command}</div>`;
+            
+            try {
+                const response = await fetch(`/api/${command}`);
+                const data = await response.json();
+                
+                log.innerHTML += `<div style="color: #00ff88">[${time}] ✅ نتيجة: ${JSON.stringify(data)}</div>`;
+                updateServerInfo();
+            } catch (error) {
+                log.innerHTML += `<div style="color: #ff4444">[${time}] ❌ خطأ: ${error.message}</div>`;
+            }
+            
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        // تنفيذ أمر مخصص
+        function executeCustomCommand() {
+            const command = document.getElementById('customCommand').value;
+            if (command.trim()) {
+                executeCommand(`custom?cmd=${encodeURIComponent(command)}`);
+                document.getElementById('customCommand').value = '';
+            }
+        }
+        
+        // تشغيل أمر جاهز
+        function runPresetCommand(command) {
+            if (command) {
+                executeCommand(command);
+                document.getElementById('presetCommands').value = '';
+            }
+        }
+        
+        // تحديث معلومات السيرفر
+        async function updateServerInfo() {
+            try {
+                const response = await fetch('/api/serverInfo');
+                const data = await response.json();
+                
+                document.getElementById('serverInfo').innerHTML = `
+                    <p>🖥️ النظام: ${data.platform}</p>
+                    <p>📊 الذاكرة: ${(data.memory.used / 1024 / 1024).toFixed(2)}MB / ${(data.memory.total / 1024 / 1024).toFixed(2)}MB</p>
+                    <p>⏰ وقت التشغيل: ${data.uptime} ثانية</p>
+                    <p>👥 المستخدم: ${data.userInfo.username}</p>
+                `;
+            } catch (error) {
+                console.error('Error updating server info:', error);
+            }
+        }
+        
+        // حفظ السجلات
+        function saveLog(message) {
+            const logs = JSON.parse(localStorage.getItem('serverLogs') || '[]');
+            logs.push({ time: new Date().toISOString(), message });
+            if (logs.length > 100) logs.shift();
+            localStorage.setItem('serverLogs', JSON.stringify(logs));
+        }
+        
+        // تشغيل دورة العمل
+        setInterval(updateUptime, 1000);
+        setInterval(updateServerInfo, 30000); // كل 30 ثانية
+        
+        // إبقاء السيرفر نشطًا
+        setInterval(async () => {
+            try {
+                await fetch('/api/keepalive');
+                console.log('Keep-alive successful');
+            } catch (error) {
+                console.log('Keep-alive failed');
+            }
+        }, 60000); // كل دقيقة
+        
+        // البدء
+        window.addEventListener('load', () => {
+            updateServerInfo();
+            executeCommand('startup');
+        });
+    </script>
+</body>
+</html>
